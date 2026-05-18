@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>구구단 퀴즈 🌟</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Round+Gothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #87CEEB;
+    --cloud: #fff;
+    --sun: #FFD700;
+    --grass: #6DD47E;
+    --earth: #8B5E3C;
+    --star: #FFD700;
+    --coral: #FF7F7F;
+    --mint: #7DE8C8;
+    --lavender: #B39DDB;
+    --peach: #FFB347;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Jua', cursive;
+    background: linear-gradient(180deg, #87CEEB 0%, #B0E2FF 50%, #D4F1C0 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* 하늘 배경 */
+  .sky-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .sun {
+    position: absolute;
+    top: 30px; right: 60px;
+    width: 80px; height: 80px;
+    background: radial-gradient(circle, #FFE566 60%, #FFBC00 100%);
+    border-radius: 50%;
+    box-shadow: 0 0 40px 10px rgba(255,220,80,0.4);
+    animation: sunPulse 3s ease-in-out infinite;
+  }
+  @keyframes sunPulse {
+    0%,100% { box-shadow: 0 0 40px 10px rgba(255,220,80,0.4); }
+    50% { box-shadow: 0 0 60px 20px rgba(255,220,80,0.6); }
+  }
+  .cloud {
+    position: absolute;
+    background: white;
+    border-radius: 50px;
+    opacity: 0.9;
+  }
+  .cloud::before, .cloud::after {
+    content: '';
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+  }
+  .c1 { width: 100px; height: 35px; top: 60px; left: 10%; animation: drift 12s linear infinite; }
+  .c1::before { width: 50px; height: 50px; top: -25px; left: 10px; }
+  .c1::after { width: 40px; height: 40px; top: -18px; left: 45px; }
+  .c2 { width: 140px; height: 40px; top: 100px; left: 45%; animation: drift 18s linear infinite; }
+  .c2::before { width: 60px; height: 60px; top: -30px; left: 20px; }
+  .c2::after { width: 50px; height: 50px; top: -22px; left: 70px; }
+  .c3 { width: 80px; height: 30px; top: 40px; left: 70%; animation: drift 15s linear infinite reverse; }
+  .c3::before { width: 40px; height: 40px; top: -20px; left: 10px; }
+  .c3::after { width: 35px; height: 35px; top: -14px; left: 40px; }
+  @keyframes drift {
+    0% { transform: translateX(0); }
+    50% { transform: translateX(30px); }
+    100% { transform: translateX(0); }
+  }
+
+  /* 떠다니는 상어/고래 */
+  .float-item {
+    position: fixed;
+    font-size: 32px;
+    pointer-events: none;
+    animation: floatUp 3.5s ease-out forwards;
+    z-index: 100;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(0) scale(0.8) rotate(-10deg); opacity: 1; }
+    40% { transform: translateY(-80px) scale(1.3) rotate(10deg); opacity: 1; }
+    100% { transform: translateY(-180px) scale(0.9) rotate(-5deg); opacity: 0; }
+  }
+
+  /* 뛰어오르는 상어/고래 이펙트 */
+  .jumper {
+    position: fixed;
+    font-size: 60px;
+    pointer-events: none;
+    z-index: 200;
+    bottom: 40px;
+    animation: jumpUp 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  }
+  @keyframes jumpUp {
+    0%   { transform: translateY(0) rotate(-10deg) scale(1); opacity: 1; }
+    30%  { transform: translateY(-200px) rotate(15deg) scale(1.4); opacity: 1; }
+    55%  { transform: translateY(-300px) rotate(-20deg) scale(1.6); opacity: 1; }
+    80%  { transform: translateY(-220px) rotate(30deg) scale(1.3); opacity: 0.8; }
+    100% { transform: translateY(-50px) rotate(180deg) scale(0.4); opacity: 0; }
+  }
+
+  /* 메인 컨테이너 */
+  .container {
+    position: relative;
+    z-index: 10;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  /* 타이틀 */
+  .title-box {
+    text-align: center;
+    margin-top: 10px;
+  }
+  .title-box h1 {
+    font-size: 42px;
+    color: white;
+    text-shadow: 3px 3px 0 #FF7043, 6px 6px 0 rgba(0,0,0,0.15);
+    letter-spacing: 2px;
+    animation: titleBounce 2s ease-in-out infinite;
+  }
+  @keyframes titleBounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  .title-box .subtitle {
+    font-size: 16px;
+    color: rgba(255,255,255,0.9);
+    margin-top: 4px;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+  }
+
+  /* 점수판 */
+  .score-bar {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .score-card {
+    background: white;
+    border-radius: 20px;
+    padding: 10px 20px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    min-width: 100px;
+    border: 3px solid transparent;
+  }
+  .score-card.streak { border-color: #FF7043; }
+  .score-card.correct-c { border-color: #4CAF50; }
+  .score-card.wrong-c { border-color: #F44336; }
+  .score-card .label {
+    font-size: 12px;
+    color: #888;
+    font-family: 'Nanum Round Gothic', sans-serif;
+  }
+  .score-card .value {
+    font-size: 28px;
+    font-weight: bold;
+    color: #333;
+    line-height: 1.1;
+  }
+  .score-card.streak .value { color: #FF7043; }
+  .score-card.correct-c .value { color: #4CAF50; }
+  .score-card.wrong-c .value { color: #F44336; }
+
+  /* 레벨 선택 */
+  .level-section {
+    width: 100%;
+    background: white;
+    border-radius: 24px;
+    padding: 16px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+  }
+  .level-section .sec-title {
+    font-size: 16px;
+    color: #666;
+    margin-bottom: 10px;
+    text-align: center;
+    font-family: 'Nanum Round Gothic', sans-serif;
+  }
+  .level-btns {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .level-btn {
+    padding: 8px 16px;
+    border-radius: 30px;
+    border: 2px solid #ddd;
+    background: white;
+    font-family: 'Jua', cursive;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #555;
+  }
+  .level-btn:hover { transform: scale(1.06); }
+  .level-btn.active { border-color: transparent; color: white; transform: scale(1.1); }
+  .level-btn[data-level="easy"].active { background: linear-gradient(135deg, #66BB6A, #4CAF50); }
+  .level-btn[data-level="medium"].active { background: linear-gradient(135deg, #FFA726, #FF9800); }
+  .level-btn[data-level="hard"].active { background: linear-gradient(135deg, #EF5350, #F44336); }
+  .level-btn[data-level="all"].active { background: linear-gradient(135deg, #7C4DFF, #651FFF); }
+
+  /* 단 선택 */
+  .table-section {
+    width: 100%;
+    background: white;
+    border-radius: 24px;
+    padding: 16px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+  }
+  .table-btns {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .table-btn {
+    width: 50px; height: 50px;
+    border-radius: 50%;
+    border: 2px solid #ddd;
+    background: white;
+    font-family: 'Jua', cursive;
+    font-size: 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #555;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .table-btn:hover { transform: scale(1.15); }
+  .table-btn.active {
+    border: none;
+    color: white;
+    transform: scale(1.15);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  }
+  .table-btn.all-btn {
+    width: auto; padding: 0 14px; border-radius: 25px; font-size: 14px;
+  }
+
+  /* 퀴즈 카드 */
+  .quiz-card {
+    width: 100%;
+    background: white;
+    border-radius: 32px;
+    padding: 32px 24px 28px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.13);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border: 4px solid transparent;
+    transition: border-color 0.3s;
+  }
+  .quiz-card.correct-flash { border-color: #4CAF50; animation: correctFlash 0.5s ease; }
+  .quiz-card.wrong-flash { border-color: #F44336; animation: wrongFlash 0.5s ease; }
+  @keyframes correctFlash {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+  }
+  @keyframes wrongFlash {
+    0%,100% { transform: translateX(0); }
+    20%,60% { transform: translateX(-8px); }
+    40%,80% { transform: translateX(8px); }
+  }
+
+  .quiz-character {
+    font-size: 50px;
+    margin-bottom: 8px;
+    animation: charBounce 2s ease-in-out infinite;
+    display: block;
+  }
+  @keyframes charBounce {
+    0%,100% { transform: translateY(0) rotate(0deg); }
+    30% { transform: translateY(-8px) rotate(-5deg); }
+    60% { transform: translateY(-4px) rotate(5deg); }
+  }
+
+  .question-text {
+    font-size: 52px;
+    color: #333;
+    letter-spacing: 4px;
+    margin: 10px 0 6px;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.08);
+  }
+  .question-text .op { color: #FF9800; }
+  .question-text .eq { color: #9C27B0; }
+  .question-text .blank {
+    display: inline-block;
+    min-width: 64px;
+    border-bottom: 4px solid #333;
+    color: transparent;
+    vertical-align: bottom;
+    background: #F3F3F3;
+    border-radius: 8px;
+    padding: 0 8px;
+  }
+
+  .answer-input-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin: 18px 0 8px;
+  }
+  .answer-input {
+    font-family: 'Jua', cursive;
+    font-size: 40px;
+    width: 120px;
+    text-align: center;
+    border: 3px solid #ddd;
+    border-radius: 16px;
+    padding: 8px;
+    color: #333;
+    outline: none;
+    transition: border-color 0.2s;
+    background: #FAFAFA;
+  }
+  .answer-input:focus { border-color: #7C4DFF; background: white; }
+  .submit-btn {
+    font-family: 'Jua', cursive;
+    font-size: 24px;
+    padding: 12px 24px;
+    border-radius: 20px;
+    border: none;
+    background: linear-gradient(135deg, #7C4DFF, #651FFF);
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(101,31,255,0.3);
+  }
+  .submit-btn:hover { transform: scale(1.08); box-shadow: 0 6px 18px rgba(101,31,255,0.4); }
+  .submit-btn:active { transform: scale(0.96); }
+
+  /* 힌트 */
+  .hint-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .hint-chips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .hint-chip {
+    padding: 6px 14px;
+    border-radius: 20px;
+    background: #EDE7F6;
+    color: #5E35B1;
+    font-size: 14px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.15s;
+    font-family: 'Jua', cursive;
+  }
+  .hint-chip:hover { background: #D1C4E9; transform: scale(1.05); }
+  .hint-chip.selected { background: #7C4DFF; color: white; }
+
+  /* 피드백 메시지 */
+  .feedback {
+    font-size: 22px;
+    font-weight: bold;
+    min-height: 34px;
+    margin-top: 6px;
+    transition: all 0.3s;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+  }
+  .feedback.correct-msg { color: #4CAF50; }
+  .feedback.wrong-msg { color: #F44336; }
+
+  /* 격려 메시지 배너 */
+  .cheer-banner {
+    position: fixed;
+    top: 20px; left: 50%;
+    transform: translateX(-50%) translateY(-100px);
+    background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+    color: white;
+    border-radius: 30px;
+    padding: 14px 32px;
+    font-size: 24px;
+    z-index: 200;
+    box-shadow: 0 8px 24px rgba(255,107,107,0.4);
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .cheer-banner.show { transform: translateX(-50%) translateY(0); }
+
+  /* 불꽃 자리 (jumper로 대체됨) */
+
+  /* 다음 문제 버튼 */
+  .next-btn {
+    font-family: 'Jua', cursive;
+    font-size: 20px;
+    padding: 14px 36px;
+    border-radius: 30px;
+    border: none;
+    background: linear-gradient(135deg, #FF9800, #F44336);
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(255,152,0,0.35);
+    transition: all 0.2s;
+    display: none;
+    margin-top: 4px;
+  }
+  .next-btn.show { display: inline-block; animation: popIn 0.3s cubic-bezier(0.175,0.885,0.32,1.275); }
+  @keyframes popIn {
+    0% { transform: scale(0); }
+    100% { transform: scale(1); }
+  }
+  .next-btn:hover { transform: scale(1.07); }
+
+  /* 진행 바 */
+  .progress-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .progress-bar-bg {
+    flex: 1;
+    height: 14px;
+    background: rgba(255,255,255,0.6);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #7C4DFF, #FF4081);
+    transition: width 0.5s ease;
+  }
+  .progress-label {
+    font-size: 14px;
+    color: white;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+    min-width: 50px;
+    text-align: right;
+  }
+
+  /* 정답 배열 (OX 타입 힌트) */
+  .times-table-hint {
+    background: #F3E5F5;
+    border-radius: 16px;
+    padding: 10px 16px;
+    margin-top: 6px;
+    display: none;
+    text-align: left;
+    font-family: 'Nanum Round Gothic', sans-serif;
+    font-size: 14px;
+    color: #6A1B9A;
+    max-width: 100%;
+  }
+  .times-table-hint.show { display: block; }
+
+  /* 뽀글뽀글 애니 */
+  .bubble {
+    position: fixed;
+    border-radius: 50%;
+    opacity: 0.35;
+    pointer-events: none;
+    animation: bubbleFloat linear infinite;
+    z-index: 1;
+  }
+  @keyframes bubbleFloat {
+    0% { transform: translateY(100vh) scale(0.8); opacity: 0.4; }
+    100% { transform: translateY(-200px) scale(1.2); opacity: 0; }
+  }
+
+  /* 캐릭터 반응 영역 */
+  .reaction-area {
+    font-size: 16px;
+    color: #666;
+    font-family: 'Nanum Round Gothic', sans-serif;
+    margin-top: -8px;
+    min-height: 22px;
+  }
+
+  /* 모바일 숫자 패드 */
+  .numpad {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    width: 100%;
+    max-width: 340px;
+    margin-top: 8px;
+  }
+  .numpad-btn {
+    font-family: 'Jua', cursive;
+    font-size: 22px;
+    padding: 14px 0;
+    border-radius: 16px;
+    border: 2px solid #E0E0E0;
+    background: white;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: #444;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.08);
+  }
+  .numpad-btn:hover { background: #EDE7F6; border-color: #B39DDB; transform: scale(1.06); }
+  .numpad-btn:active { transform: scale(0.95); }
+  .numpad-btn.clear { background: #FFF3E0; color: #E65100; border-color: #FFCC80; }
+  .numpad-btn.enter { background: linear-gradient(135deg, #7C4DFF, #651FFF); color: white; border-color: transparent; grid-column: span 1; }
+
+  .spacer { flex: 1; }
+
+  /* 잔디 장식 */
+  .grass-bottom {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 50px;
+    background: linear-gradient(180deg, #6DD47E, #4CAF50);
+    z-index: 5;
+    border-radius: 50% 50% 0 0 / 20px 20px 0 0;
+  }
+  .grass-bottom::before {
+    content: '';
+    position: absolute;
+    top: -15px; left: 0; right: 0;
+    height: 30px;
+    background: radial-gradient(ellipse at 15% 100%, #6DD47E 25px, transparent 26px),
+                radial-gradient(ellipse at 30% 100%, #4CAF50 20px, transparent 21px),
+                radial-gradient(ellipse at 50% 100%, #6DD47E 28px, transparent 29px),
+                radial-gradient(ellipse at 70% 100%, #4CAF50 22px, transparent 23px),
+                radial-gradient(ellipse at 85% 100%, #6DD47E 25px, transparent 26px);
+  }
+</style>
+</head>
+<body>
+
+<div class="sky-bg">
+  <div class="sun"></div>
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="cloud c3"></div>
+</div>
+
+<div class="grass-bottom"></div>
+
+<div id="cheer-banner" class="cheer-banner">🎉 대단해요!</div>
+
+<div class="container">
+  <div class="title-box">
+    <h1>🦈 덧셈 퀴즈 🦈</h1>
+    <p class="subtitle">틀려도 괜찮아요! 천천히 해봐요 😊</p>
+  </div>
+
+  <!-- 점수 -->
+  <div class="score-bar">
+    <div class="score-card correct-c">
+      <div class="label">맞았어요 ✅</div>
+      <div class="value" id="score-correct">0</div>
+    </div>
+    <div class="score-card streak">
+      <div class="label">연속 정답 🔥</div>
+      <div class="value" id="score-streak">0</div>
+    </div>
+    <div class="score-card wrong-c">
+      <div class="label">틀렸어요 ❌</div>
+      <div class="value" id="score-wrong">0</div>
+    </div>
+  </div>
+
+  <!-- 진행 바 -->
+  <div class="progress-row">
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <div class="progress-label" id="progress-label">0 / 0</div>
+  </div>
+
+  <!-- 레벨 선택 -->
+  <div class="level-section">
+    <div class="sec-title">🎯 난이도를 선택해요</div>
+    <div class="level-btns">
+      <button class="level-btn active" data-level="easy">🌱 쉬움 (받아올림 없음)</button>
+      <button class="level-btn" data-level="hard">🔥 어려움 (받아올림 있음)</button>
+      <button class="level-btn" data-level="all">🌈 모두 다 (섞기)</button>
+    </div>
+  </div>
+
+  <!-- 받아올림 배지 -->
+  <div id="carry-badge" style="display:none; background:white; border-radius:20px; padding:8px 20px; box-shadow:0 4px 12px rgba(0,0,0,0.1); font-size:15px; color:#E65100; border:2px solid #FF9800;">
+    ⬆️ 받아올림이 있는 문제예요!
+  </div>
+
+  <!-- 숫자 고정 선택 -->
+  <div class="table-section">
+    <div class="sec-title">📌 특정 숫자만 연습할까요?</div>
+    <div class="table-btns" id="table-btns">
+      <button class="table-btn all-btn active" data-table="0">전체</button>
+    </div>
+  </div>
+
+  <!-- 퀴즈 카드 -->
+  <div class="quiz-card" id="quiz-card">
+    <span class="quiz-character" id="quiz-character">🐥</span>
+    <div class="question-text" id="question-text">
+      <span id="q-a">3</span>
+      <span class="op"> + </span>
+      <span id="q-b">4</span>
+      <span class="eq"> = </span>
+      <span id="q-blank" class="blank">　　</span>
+    </div>
+    <div class="reaction-area" id="reaction-area">정답을 입력해 보세요!</div>
+
+    <!-- 숫자 패드 -->
+    <div class="numpad" id="numpad">
+      <button class="numpad-btn" onclick="numInput('1')">1</button>
+      <button class="numpad-btn" onclick="numInput('2')">2</button>
+      <button class="numpad-btn" onclick="numInput('3')">3</button>
+      <button class="numpad-btn" onclick="numInput('4')">4</button>
+      <button class="numpad-btn" onclick="numInput('5')">5</button>
+      <button class="numpad-btn" onclick="numInput('6')">6</button>
+      <button class="numpad-btn" onclick="numInput('7')">7</button>
+      <button class="numpad-btn" onclick="numInput('8')">8</button>
+      <button class="numpad-btn" onclick="numInput('9')">9</button>
+      <button class="numpad-btn" onclick="numInput('0')">0</button>
+      <button class="numpad-btn clear" onclick="numClear()">지우기</button>
+      <button class="numpad-btn enter" onclick="checkAnswer()">✓</button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+    <div class="times-table-hint" id="times-hint"></div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">다음 문제 ➡️</button>
+  </div>
+
+  <!-- 힌트 -->
+  <div class="hint-row">
+    <span style="font-size:14px; color:white; text-shadow:1px 1px 2px rgba(0,0,0,0.2);">💡 힌트 보기:</span>
+    <div class="hint-chips" id="hint-chips">
+      <span class="hint-chip" onclick="toggleHint()">덧셈 힌트 보기</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const CHARS = ['🦈'];
+const CORRECT_MSGS = ['🎉 정답이에요!','⭐ 잘했어요!','🌟 훌륭해요!','🎊 맞았어요!','🔥 완벽해요!','💯 대단해요!','🥳 정확해요!'];
+const WRONG_MSGS = ['😊 조금만 더!','💪 다시 해봐요!','🌱 괜찮아요!','😄 틀려도 괜찮아!','🤗 한 번 더!'];
+const CHEER_5 = ['🦈 5연속! 천재!','⚡ 완벽한 5연속!','🌟 5문제 연속 정답!','🎉 5연속 대성공!'];
+const CHEER_10 = ['🦈 10연속!! 최고!','🐳 10연속 정답! 천재!!','🌊 10문제 연속! 완벽!'];
+
+let state = {
+  a: 3, b: 4,
+  streak: 0, correct: 0, wrong: 0, total: 0,
+  answered: false,
+  level: 'easy',
+  fixedNum: 0,
+  currentAnswer: 0,
+  inputVal: '',
+  hintVisible: false,
+  hasCarry: false,
+};
+
+// 한 자리 + 한 자리 문제 생성
+function makePair(level, fixedNum) {
+  let a, b;
+  const MAX_TRIES = 200;
+  for (let t = 0; t < MAX_TRIES; t++) {
+    if (fixedNum > 0) {
+      a = fixedNum;
+      b = 1 + Math.floor(Math.random() * 9);
+    } else {
+      a = 1 + Math.floor(Math.random() * 9);
+      b = 1 + Math.floor(Math.random() * 9);
+    }
+    const carry = (a + b) >= 10;
+    if (level === 'easy' && !carry) return { a, b };
+    if (level === 'hard' && carry) return { a, b };
+    if (level === 'all') return { a, b };
+  }
+  // 폴백: 레벨 무시하고 반환
+  return { a, b };
+}
+
+function newQuestion() {
+  const pair = makePair(state.level, state.fixedNum);
+  state.a = pair.a;
+  state.b = pair.b;
+  state.currentAnswer = state.a + state.b;
+  state.hasCarry = state.currentAnswer >= 10;
+  state.answered = false;
+  state.inputVal = '';
+
+  document.getElementById('q-a').textContent = state.a;
+  document.getElementById('q-b').textContent = state.b;
+  document.getElementById('q-blank').textContent = '　　';
+  document.getElementById('quiz-character').textContent = '🦈';
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('next-btn').classList.remove('show');
+  document.getElementById('times-hint').classList.remove('show');
+  document.getElementById('reaction-area').textContent = '정답을 입력해 보세요!';
+
+  // 받아올림 배지
+  const badge = document.getElementById('carry-badge');
+  if (state.hasCarry) {
+    badge.style.display = 'block';
+  } else {
+    badge.style.display = 'none';
+  }
+
+  const card = document.getElementById('quiz-card');
+  card.className = 'quiz-card';
+  state.hintVisible = false;
+}
+
+function numInput(v) {
+  if (state.answered) return;
+  if (state.inputVal.length >= 2) return;
+  state.inputVal += v;
+  document.getElementById('q-blank').textContent = state.inputVal;
+}
+
+function numClear() {
+  if (state.answered) return;
+  state.inputVal = state.inputVal.slice(0, -1);
+  document.getElementById('q-blank').textContent = state.inputVal || '　　';
+}
+
+function checkAnswer() {
+  if (state.answered || state.inputVal === '') return;
+  state.answered = true;
+  state.total++;
+
+  const userAns = parseInt(state.inputVal);
+  const fb = document.getElementById('feedback');
+  const card = document.getElementById('quiz-card');
+
+  if (userAns === state.currentAnswer) {
+    state.correct++;
+    state.streak++;
+    fb.textContent = CORRECT_MSGS[Math.floor(Math.random() * CORRECT_MSGS.length)];
+    fb.className = 'feedback correct-msg';
+    card.className = 'quiz-card correct-flash';
+    document.getElementById('reaction-area').textContent = state.a + ' + ' + state.b + ' = ' + state.currentAnswer;
+    spawnFloaters(['🦈','🐳','🐋','🌊','💦'], 6);
+    if (state.streak === 5) showCheer(CHEER_5[Math.floor(Math.random() * CHEER_5.length)]);
+    if (state.streak === 10) { showCheer(CHEER_10[Math.floor(Math.random() * CHEER_10.length)]); spawnJumpers(); }
+  } else {
+    state.wrong++;
+    state.streak = 0;
+    fb.textContent = WRONG_MSGS[Math.floor(Math.random() * WRONG_MSGS.length)] + '  정답은 ' + state.currentAnswer + '이에요!';
+    fb.className = 'feedback wrong-msg';
+    card.className = 'quiz-card wrong-flash';
+    document.getElementById('q-blank').textContent = state.currentAnswer;
+    showAdditionHint();
+  }
+
+  updateScores();
+  setTimeout(() => { document.getElementById('next-btn').classList.add('show'); }, 400);
+}
+
+function nextQuestion() {
+  newQuestion();
+}
+
+function updateScores() {
+  document.getElementById('score-correct').textContent = state.correct;
+  document.getElementById('score-streak').textContent = state.streak;
+  document.getElementById('score-wrong').textContent = state.wrong;
+  const pct = state.total > 0 ? Math.round(state.correct / state.total * 100) : 0;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = state.correct + ' / ' + state.total;
+}
+
+function showAdditionHint() {
+  const hint = document.getElementById('times-hint');
+  const a = state.a;
+  let html = '<strong>' + a + ' + ? 연습:</strong><br>';
+  for (let i = 1; i <= 9; i++) {
+    const val = a + i;
+    const carry = val >= 10;
+    const isTarget = (i === state.b);
+    let style = '';
+    if (isTarget) style = 'background:#7C4DFF;color:white;border-radius:8px;padding:1px 6px;';
+    else if (carry) style = 'color:#E65100;';
+    html += '<span style="' + style + '">' + a + '+' + i + '=' + val + (carry ? '⬆' : '') + '</span>  ';
+  }
+  hint.innerHTML = html;
+  hint.classList.add('show');
+}
+
+function toggleHint() {
+  state.hintVisible = !state.hintVisible;
+  const hint = document.getElementById('times-hint');
+  if (state.hintVisible) {
+    const a = state.a;
+    let html = '<strong>' + a + ' + ? 목록:</strong><br>';
+    for (let i = 1; i <= 9; i++) {
+      const val = a + i;
+      const carry = val >= 10;
+      html += '<span style="' + (carry ? 'color:#E65100;' : '') + '">' + a + '+' + i + '=' + val + (carry ? '⬆' : '') + '</span>  ';
+    }
+    hint.innerHTML = html;
+    hint.classList.add('show');
+  } else {
+    hint.classList.remove('show');
+  }
+}
+
+function showCheer(msg) {
+  const b = document.getElementById('cheer-banner');
+  b.textContent = msg;
+  b.classList.add('show');
+  setTimeout(() => b.classList.remove('show'), 2200);
+}
+
+function spawnFloaters(items, count) {
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'float-item';
+      el.textContent = items[Math.floor(Math.random() * items.length)];
+      el.style.left = (20 + Math.random() * 60) + 'vw';
+      el.style.top = (30 + Math.random() * 40) + 'vh';
+      el.style.animationDuration = (2.5 + Math.random() * 2) + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4500);
+    }, i * 80);
+  }
+}
+
+function spawnJumpers() {
+  const icons = ['🦈','🐳','🐋','🦈','🐳'];
+  for (let i = 0; i < 5; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'jumper';
+      el.textContent = icons[i % icons.length];
+      el.style.left = (10 + i * 18) + 'vw';
+      el.style.animationDuration = (1.2 + Math.random() * 0.4) + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2000);
+    }, i * 120);
+  }
+}
+
+// 레벨 버튼
+document.querySelectorAll('.level-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.level = btn.dataset.level;
+    newQuestion();
+  });
+});
+
+// 숫자 고정 버튼 생성 (1~9)
+(function buildTableBtns() {
+  const container = document.getElementById('table-btns');
+  const colors = ['#E53935','#8E24AA','#1565C0','#00838F','#2E7D32','#F57F17','#BF360C','#4527A0','#00695C'];
+  for (let i = 1; i <= 9; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'table-btn';
+    btn.dataset.table = i;
+    btn.textContent = i;
+    btn.style.background = colors[i-1];
+    btn.style.color = 'white';
+    btn.style.border = 'none';
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.table-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.fixedNum = i;
+      newQuestion();
+    });
+    container.appendChild(btn);
+  }
+  document.querySelector('.table-btn.all-btn').addEventListener('click', () => {
+    document.querySelectorAll('.table-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector('.table-btn.all-btn').classList.add('active');
+    state.fixedNum = 0;
+    newQuestion();
+  });
+})();
+
+// 키보드 지원
+document.addEventListener('keydown', (e) => {
+  if (state.answered) {
+    if (e.key === 'Enter' || e.key === ' ') nextQuestion();
+    return;
+  }
+  if (e.key >= '0' && e.key <= '9') numInput(e.key);
+  else if (e.key === 'Backspace') numClear();
+  else if (e.key === 'Enter') checkAnswer();
+});
+
+// 버블 생성
+(function createBubbles() {
+  const colors = ['#B39DDB','#80DEEA','#A5D6A7','#FFE082','#FF8A80','#80CBC4'];
+  for (let i = 0; i < 10; i++) {
+    const el = document.createElement('div');
+    el.className = 'bubble';
+    const size = 20 + Math.random() * 40;
+    el.style.width = size + 'px';
+    el.style.height = size + 'px';
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el.style.animationDuration = (8 + Math.random() * 12) + 's';
+    el.style.animationDelay = (Math.random() * 8) + 's';
+    document.body.appendChild(el);
+  }
+})();
+
+// 시작
+newQuestion();
+</script>
+</body>
+</html>
